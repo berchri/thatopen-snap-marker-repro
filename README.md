@@ -1,6 +1,6 @@
-# ThatOpen snap marker stays visible after disabling a measurement
+﻿# ThatOpen snap marker shows on a disabled LengthMeasurement
 
-Minimal reproduction for `@thatopen/components-front` 3.6.1: the snap marker of `GraphicVertexPicker` stays visible and follows the cursor after the measurement tool is disabled.
+Minimal reproduction for `@thatopen/components-front` 3.6.1: setting `mode = 'edge'` on a **disabled** `LengthMeasurement` makes the snap marker of `GraphicVertexPicker` visible, and it then follows the cursor although the tool is off.
 
 [Open in StackBlitz](https://stackblitz.com/github/berchri/thatopen-snap-marker-repro)
 
@@ -13,18 +13,31 @@ npm run dev
 
 ## Steps
 
-1. Wait for the model to load.
-2. Press **E** to enable the length measurement and move the mouse over the model. The snap marker appears as expected.
-3. Keep moving the mouse over the model and press **E** again to disable the measurement (`measurer.enabled = false`).
-4. Move the mouse. The snap marker is still visible and follows the cursor although the measurer is disabled. The console logs `BUG: measurer disabled, but snap marker is visible` every second.
+1. Wait for the model to load. The measurer is configured with a world but stays disabled (`enabled = false`).
+2. Hover over the model and press **M**. This runs `measurer.mode = 'edge'`.
+3. Move the mouse. The snap marker is visible and follows the cursor although the measurer is disabled. The console logs `BUG: measurer disabled, but snap marker is visible` every second.
 
-The bug depends on timing: it appears when a pick is still pending at the moment the measurer is disabled. If it does not show on the first try, repeat steps 2 and 3.
+Pressing **E** toggles `measurer.enabled` for comparison; enabling and disabling the tool alone behaves correctly.
 
 ![Snap marker visible while the measurer is disabled](repro.png)
 
+## Expected
+
+A disabled measurer never shows the snap marker. Changing its configuration (`mode`, units, snappings) while it is disabled has no visible effect.
+
 ## Cause
 
-`Measurement.scheduleMarkerUpdate()` checks `this.enabled` only before awaiting `GraphicVertexPicker.get()`. `get()` itself never checks `_enabled` and sets `marker.visible = true` on every hit. A pick that is still pending when the measurer is disabled therefore shows the marker again after `enabled = false` has hidden it. Because cursor tracking (`attachCursorTracking`) stays attached as long as a world is set, the marker then keeps following the cursor. The `GraphicVertexPicker.enabled = true` setter has the same race, since it calls `this.get()` without awaiting it.
+- The `LengthMeasurement.mode` setter calls `initPreview()` for `'edge'` without checking `enabled`.
+- `buildPreview()` calls `this._vertexPicker.get()` when `lastPick` is `null`, before it checks `this.enabled`.
+- `GraphicVertexPicker.get()` never checks `_enabled` and sets `marker.visible = true` on every hit.
+- Cursor tracking (`attachCursorTracking`) stays attached as long as a world is set, so the marker then keeps following the cursor.
+
+The same pattern can be hit by any other pick that resolves while the measurer is disabled, e.g. a pending `scheduleMarkerUpdate()` pick (it checks `this.enabled` only before awaiting) or the unawaited `get()` in the `GraphicVertexPicker.enabled` setter.
+
+## Suggested fix
+
+- In `GraphicVertexPicker.get()`, after the `await`, only touch the marker if the picker is enabled: `if (!this._enabled) { if (this.marker) this.marker.visible = false; return n; }`.
+- In `LengthMeasurement`, only call `initPreview()` from the `mode` setter when `this.enabled` is `true`.
 
 ## Versions
 

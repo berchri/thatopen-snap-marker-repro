@@ -44,10 +44,15 @@ container.addEventListener('dblclick', () => {
   if (measurer.enabled) measurer.create();
 });
 
-// Toggle the measurer. Disabling while the mouse moves over the model lets a
-// pending pick resolve after `enabled = false`, which shows the marker again.
 window.addEventListener('keydown', event => {
-  if (event.key.toLowerCase() === 'e') setEnabled(!measurer.enabled);
+  const key = event.key.toLowerCase();
+
+  // Bug: setting the mode on a DISABLED measurer runs initPreview(), which
+  // calls GraphicVertexPicker.get() and shows the snap marker.
+  if (key === 'm') measurer.mode = 'edge';
+
+  // Reference: enabling/disabling the tool behaves correctly.
+  if (key === 'e') setEnabled(!measurer.enabled);
 });
 
 // Logs the bug state, independent of what is visible on screen.
