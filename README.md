@@ -13,17 +13,18 @@ npm run dev
 
 ## Steps
 
-1. Wait for the model to load and hover over it.
-2. Press **T**. This runs `measurer.enabled = true; measurer.enabled = false;`.
-3. Move the mouse. The snap marker is visible and follows the cursor although the measurer is disabled. The console logs `BUG: measurer disabled, but snap marker is visible` every second.
+1. Wait for the model to load.
+2. Press **E** to enable the length measurement and move the mouse over the model. The snap marker appears as expected.
+3. Keep moving the mouse over the model and press **E** again to disable the measurement (`measurer.enabled = false`).
+4. Move the mouse. The snap marker is still visible and follows the cursor although the measurer is disabled. The console logs `BUG: measurer disabled, but snap marker is visible` every second.
 
-Pressing **E** toggles the tool manually, which can trigger the same state while the mouse is moving.
+The bug depends on timing: it appears when a pick is still pending at the moment the measurer is disabled. If it does not show on the first try, repeat steps 2 and 3.
 
 ![Snap marker visible while the measurer is disabled](repro.png)
 
 ## Cause
 
-The `GraphicVertexPicker.enabled` setter calls `this.get()` without awaiting it. The pick resolves after `enabled = false` and sets `marker.visible = true`. Because cursor tracking (`attachCursorTracking`) stays attached as long as a world is set, the marker keeps following the cursor. `Measurement.scheduleMarkerUpdate()` has the same race: it checks `this.enabled` only before awaiting the pick.
+`Measurement.scheduleMarkerUpdate()` checks `this.enabled` only before awaiting `GraphicVertexPicker.get()`. `get()` itself never checks `_enabled` and sets `marker.visible = true` on every hit. A pick that is still pending when the measurer is disabled therefore shows the marker again after `enabled = false` has hidden it. Because cursor tracking (`attachCursorTracking`) stays attached as long as a world is set, the marker then keeps following the cursor. The `GraphicVertexPicker.enabled = true` setter has the same race, since it calls `this.get()` without awaiting it.
 
 ## Versions
 

@@ -44,18 +44,10 @@ container.addEventListener('dblclick', () => {
   if (measurer.enabled) measurer.create();
 });
 
+// Toggle the measurer. Disabling while the mouse moves over the model lets a
+// pending pick resolve after `enabled = false`, which shows the marker again.
 window.addEventListener('keydown', event => {
-  const key = event.key.toLowerCase();
-
-  // Deterministic: the `enabled = true` setter starts an async pick that
-  // resolves after `enabled = false` and shows the marker again.
-  if (key === 't') {
-    setEnabled(true);
-    setEnabled(false);
-  }
-
-  // Manual: toggle while the mouse moves over the model.
-  if (key === 'e') setEnabled(!measurer.enabled);
+  if (event.key.toLowerCase() === 'e') setEnabled(!measurer.enabled);
 });
 
 // Logs the bug state, independent of what is visible on screen.
