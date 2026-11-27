@@ -16,9 +16,11 @@
   <body>
     <div id="container"></div>
     <div id="panel">
-      <div>Hover the model and press <b>M</b> (sets <code>mode = 'edge'</code> on the disabled measurer).</div>
-      <div>Then move the mouse: the snap marker follows the cursor. <b>E</b> toggles the tool for comparison.</div>
-      <div>Measurer enabled: <b id="state">false</b></div>
+      <div>Click once into the viewer (keyboard focus), hover the model and press <b>M</b>.</div>
+      <div><b>M</b> toggles <code>mode</code> between <code>'free'</code> and <code>'edge'</code> on the disabled measurer.</div>
+      <div>After switching to <code>'edge'</code>, move the mouse: the snap marker follows the cursor.</div>
+      <div><b>E</b> toggles the tool for comparison.</div>
+      <div>Measurer enabled: <b id="state">false</b> | mode: <b id="mode">free</b></div>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

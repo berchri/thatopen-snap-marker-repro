@@ -13,8 +13,8 @@ npm run dev
 
 ## Steps
 
-1. Wait for the model to load. The measurer is configured with a world but stays disabled (`enabled = false`).
-2. Hover over the model and press **M**. This runs `measurer.mode = 'edge'`.
+1. Wait for the model to load. The measurer is configured with a world, `mode = 'free'`, and stays disabled (`enabled = false`).
+2. Click once into the viewer so it has keyboard focus (on StackBlitz the preview needs focus), hover over the model and press **M**. **M** toggles `measurer.mode` between `'free'` and `'edge'`; the current mode is shown in the panel.
 3. Move the mouse. The snap marker is visible and follows the cursor although the measurer is disabled. The console logs `BUG: measurer disabled, but snap marker is visible` every second.
 
 Pressing **E** toggles `measurer.enabled` for comparison; enabling and disabling the tool alone behaves correctly.

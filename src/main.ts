@@ -35,9 +35,23 @@ const measurer = components.get(OBCF.LengthMeasurement);
 measurer.world = world;
 measurer.enabled = false;
 
+const modeLabel = document.getElementById('mode') as HTMLElement;
+measurer.mode = 'free';
+
+function updateLabels() {
+  stateLabel.textContent = String(measurer.enabled);
+  modeLabel.textContent = measurer.mode;
+}
+updateLabels();
+
 function setEnabled(enabled: boolean) {
   measurer.enabled = enabled;
-  stateLabel.textContent = String(measurer.enabled);
+  updateLabels();
+}
+
+function toggleMode() {
+  measurer.mode = measurer.mode === 'edge' ? 'free' : 'edge';
+  updateLabels();
 }
 
 container.addEventListener('dblclick', () => {
@@ -47,9 +61,9 @@ container.addEventListener('dblclick', () => {
 window.addEventListener('keydown', event => {
   const key = event.key.toLowerCase();
 
-  // Bug: setting the mode on a DISABLED measurer runs initPreview(), which
+  // Bug: switching to 'edge' on a DISABLED measurer runs initPreview(), which
   // calls GraphicVertexPicker.get() and shows the snap marker.
-  if (key === 'm') measurer.mode = 'edge';
+  if (key === 'm') toggleMode();
 
   // Reference: enabling/disabling the tool behaves correctly.
   if (key === 'e') setEnabled(!measurer.enabled);
